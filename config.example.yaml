@@ -1,0 +1,29 @@
+# Copy to config.yaml on your server and edit. config.yaml is never committed: it describes you.
+timezone: Europe/London
+site_url: https://desk.example.com          # must match the address in .env
+
+accounts:                                   # user_env and password_env name variables in .env
+  - {name: Gmail, host: imap.gmail.com, user_env: GMAIL_USER, password_env: GMAIL_APP_PASSWORD}
+  - {name: Yahoo, host: imap.mail.yahoo.com, user_env: YAHOO_USER, password_env: YAHOO_APP_PASSWORD}
+
+schedule:
+  times: ["06:40", "18:10"]                 # full checks, each followed by a message
+  retry_minutes: 18                         # keep retrying a failed mailbox this long, then report
+  hourly_from: "07:30"                      # in between: free, code-only checks that speak up only for clear cases
+  hourly_until: "21:30"
+
+ai:
+  model: gemini-3.8-flash
+  monthly_cap_usd: 2.0
+  usd_per_million_input: 1.50               # check the vendor's price list; the cap is only as right as these
+  usd_per_million_output: 7.50
+
+# Brands that attackers copy, with every domain the real one sends from. Add your own banks and services.
+protected_brands:
+  paypal: [paypal.com]
+  google: [google.com, gmail.com, youtube.com]
+  microsoft: [microsoft.com, outlook.com, live.com, office.com]
+  apple: [apple.com, icloud.com]
+  amazon: [amazon.com, amazon.co.uk, amazon.in]
+  dhl: [dhl.com]
+  netflix: [netflix.com]

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Mail check{% endblock %}
+{% macro act(path, field, value, decision, label, main=false) %}
+<form method="post" action="{{ path }}"><input type="hidden" name="{{ field }}" value="{{ value }}">
+<button name="decision" value="{{ decision }}"{% if main %} class="main"{% endif %}>{{ label }}</button></form>
+{% endmacro %}
+{% block body %}
+<header><h1>Mail check</h1><form method="post" action="/signout"><button>Sign out</button></form></header>
+{% if last %}
+<p class="dim">Last full check: {{ last.finished_at|when }}.{% if last.failed %} <strong>Could not read {{ last.failed }}.</strong>{% endif %}
+{% if not last.told %} <strong>The WhatsApp message did not go out.</strong>{% endif %}
+AI cost this month: ${{ "%.2f"|format(spent) }} of ${{ "%.2f"|format(cap) }}.</p>
+{% else %}<p class="dim">No full check has run yet.</p>{% endif %}
+
+{% for m in flagged %}
+<article class="card {{ m.result }}">
+  <p class="tag">{{ "Malicious" if m.result == "bad" else "Be careful" }}</p>
+  <h3>{{ m.subject or "(no subject)" }}</h3>
+  <p class="dim">{{ m.from_name }} ({{ m.from_addr }}), {{ m.received_at|when }}</p>
+  <ul>{% for reason in m.reasons|reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+  {% if m.verified %}<p class="dim">Your choice will apply to everything from <strong>{{ m.who }}</strong>.</p>
+  {% else %}<p class="dim">The sender could not be verified, so “fine” covers this one email only.</p>{% endif %}
+  <div class="acts">
+    {% if m.verified %}{{ act("/check/mail", "id", m.id, "safe", "Safe sender") }}
+    {% else %}{{ act("/check/mail", "id", m.id, "safe", "This one is fine") }}{% endif %}
+    {% if m.can_block %}{{ act("/check/mail", "id", m.id, "block", "Block sender", true) }}{% endif %}
+    {{ act("/check/mail", "id", m.id, "seen", "Dismiss") }}
+  </div>
+</article>
+{% else %}<p class="ok">Nothing waiting for you.</p>{% endfor %}
+
+{% if suggestions %}
+<h2>Mark as safe?</h2>
+<p class="dim">You open these often. Safe senders skip the checks meant for strangers, but never the checks for forgery,
+risky files or changed bank details.</p>
+{% for s in suggestions %}
+<div class="row"><div>{{ s.name or s.addr }}<br><span class="dim">{{ s.who }}, opened {{ s.opened }} of {{ s.received }}</span></div>
+<div class="acts">{{ act("/check/sender", "addr", s.addr, "safe", "Safe") }}{{ act("/check/sender", "addr", s.addr, "skip", "Skip") }}</div></div>
+{% endfor %}{% endif %}
+
+{% if cleared %}
+<details><summary>Looked odd, cleared by the AI ({{ cleared|length }})</summary>
+{% for m in cleared %}
+<div class="row"><div>{{ m.subject or "(no subject)" }}<br><span class="dim">{{ m.from_name }} ({{ m.from_addr }}): {{ (m.reasons|reasons)|join("; ") }}.
+AI said {{ m.ai }}</span></div></div>
+{% endfor %}</details>{% endif %}
+
+{% if rules %}
+<details><summary>Your safe and blocked senders</summary>
+{% for r in rules if r.decision != "skip" %}
+<div class="row"><div>{{ r.who }}<br><span class="dim">{{ "Safe" if r.decision == "safe" else "Blocked" }}</span></div>
+<form method="post" action="/check/forget"><input type="hidden" name="who" value="{{ r.who }}"><button>Remove</button></form></div>
+{% endfor %}</details>{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ "Add this device" if setup else "Sign in" }}{% endblock %}
+{% block body %}
+<h1>{{ "Add this device" if setup else "Maildesk" }}</h1>
+{% if setup %}
+<form data-passkey="setup">
+  <label for="code">One-time code or recovery code</label>
+  <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+  <button class="main">Add this device</button>
+</form>
+<section id="recovery" hidden>
+  <h2>Save these recovery codes</h2>
+  <p>Each works once and adds a new device if you lose this one. They are shown only now. Write them down or keep them in
+  your password manager.</p>
+  <pre id="codes"></pre>
+  <p><a href="/check">I have saved them, continue</a></p>
+</section>
+{% else %}
+<form data-passkey="signin"><button class="main">Sign in with this device</button></form>
+<p class="dim"><a href="/setup">Add a new device</a></p>
+{% endif %}
+<p id="note" role="alert"></p>
+<script src="/static/passkey.js" defer></script>
+{% endblock %}

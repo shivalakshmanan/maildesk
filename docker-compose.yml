@@ -1,0 +1,46 @@
+# Two containers from one image. The worker holds the secrets and has no address on the internet.
+# The website has an address and holds no secrets. They share only the database.
+x-desk: &desk
+  build: .
+  image: maildesk
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  volumes:
+    - data:/data
+    - ./config.yaml:/app/config.yaml:ro
+
+services:
+  worker:
+    <<: *desk
+    command: worker
+    env_file: .env
+    mem_limit: 512m
+
+  web:
+    <<: *desk
+    command: web
+    mem_limit: 256m
+    networks: [proxy]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 60s
+      timeout: 5s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK:?set PROXY_NETWORK in .env}
+      - traefik.http.routers.maildesk.rule=Host(`${SITE_HOST:?set SITE_HOST in .env}`)
+      - traefik.http.routers.maildesk.entrypoints=websecure
+      - traefik.http.routers.maildesk.tls.certresolver=${CERT_RESOLVER:?set CERT_RESOLVER in .env}
+      - traefik.http.services.maildesk.loadbalancer.server.port=8000
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK}
+
+volumes:
+  data:

@@ -1,0 +1,12 @@
+beautifulsoup4==4.15.0
+fastapi==0.170.2
+google-genai==3.12.0
+httpx==0.29.0
+jinja2==3.1.6
+pydantic==2.14.4
+python-multipart==0.0.37
+pyyaml==6.0.5
+tldextract==5.4.0
+tzdata
+uvicorn==0.58.0
+webauthn==3.1.0

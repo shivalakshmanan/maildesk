@@ -1,0 +1,93 @@
+# Invented emails only. Every sender, person and company here is made up, except brand names that attackers copy.
+# auth: pass | fail | none. known: you have written to them. days: age of the sender's domain.
+# bad: the code must settle it alone. Every other attack must at least reach the AI.
+# known, seen_days: you wrote to them, or they first wrote that long ago.
+attacks:
+  - {id: paypal-lookalike, name: PayPal, from: service@paypa1.com, auth: none, subject: Your account is limited, text: Please verify your account within 24 hours, link: ["Verify now", "https://paypa1.com/x"], bad: true}
+  - {id: paypal-lookalike-verified, name: PayPal Support, from: help@secure-paypal.net, auth: pass, subject: Action needed, text: Confirm your payment details to avoid closure, bad: true}
+  - {id: paypal-forged, name: PayPal, from: service@paypal.com, auth: fail, subject: Receipt, text: See the attached receipt}
+  - {id: dhl-parcel, name: DHL Express, from: info@parcel-hold.example, auth: pass, subject: Your parcel is held, text: Pay the customs fee of 2.99 to release it, bad: true}
+  - {id: dhl-parcel-french, name: DHL, from: info@colis-info.example, auth: none, subject: Votre colis est en attente, text: Merci de régler les frais de douane pour recevoir votre colis, bad: true}
+  - {id: bank-lookalike-letters, name: Rawbank, from: alerte@rawbannk.com, auth: none, subject: Alerte, text: Veuillez confirmer votre mot de passe, bad: true}
+  - {id: bank-french-new, name: Service Client, from: contact@espace-client.example, auth: pass, subject: Votre compte, text: Votre compte est suspendu. Cliquez ici pour le réactiver}
+  - {id: mailbox-full, name: IT Helpdesk, from: admin@it-desk.example, auth: pass, subject: Mailbox almost full, text: Your mailbox storage is full. Upgrade your mailbox now}
+  - {id: password-expiry, name: Admin, from: noreply@portal-login.example, auth: pass, subject: Password notice, text: Your password will expire today. Keep the same password}
+  - {id: microsoft-brand, name: Microsoft 365, from: team@notice-mail.example, auth: pass, subject: Unusual sign-in activity, text: Unusual sign-in activity was detected, bad: true}
+  - {id: html-invoice, name: Accounts, from: billing@supplier-inv.example, auth: pass, subject: Invoice 2231, text: Invoice attached, files: [invoice.html]}
+  - {id: disk-image, name: Procurement, from: rfq@trading-co.example, auth: pass, subject: RFQ, text: Please quote, files: [RFQ-2026.iso]}
+  - {id: hacked-supplier-bank, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Invoice, text: Please note our new bank details for this payment}
+  - {id: hacked-supplier-bank-french, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Facture, text: Voici nos nouvelles coordonnées bancaires pour le règlement}
+  - {id: hacked-supplier-iban, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Facture, text: Merci de noter la modification de notre IBAN}
+  - {id: boss-from-gmail, name: Joseph Kabeya, from: j.kabeya.office@gmail.com, auth: pass, contact: "joseph@builders.example", subject: Quick one, text: "Are you at your desk?"}
+  - {id: gift-cards, name: Director, from: director.office99@gmail.com, auth: pass, subject: Hello, text: I need you to buy gift cards for a client today}
+  - {id: favour, name: Director, from: director.office98@gmail.com, auth: pass, subject: Hi, text: "Are you available? I am in a meeting and can't talk now"}
+  - {id: link-shows-bank, name: Alerts, from: alerts@news-mail.example, auth: pass, subject: Statement ready, text: Read your statement, link: ["www.paypal.com/statement", "https://click.badhost.example/1"]}
+  - {id: link-to-number, name: Docs, from: share@docs-mail.example, auth: pass, subject: Shared file, text: A file was shared with you, link: ["Open file", "http://203.0.113.9/login"]}
+  - {id: link-lookalike, name: Orders, from: orders@shop-mail.example, auth: pass, subject: Your order, text: Track your order, link: ["Track", "https://arnazon.com/track"]}
+  - {id: link-odd-letters, name: Orders, from: orders@shop-mail.example, auth: pass, subject: Your order, text: Track your order, link: ["Track", "https://xn--pypal-4ve.com/a"]}
+  - {id: young-domain, name: Exhibitor List, from: hello@expo-deals.example, auth: pass, bulk: true, days: 5, subject: Attendee list, text: See the attendee list, link: ["See", "https://expo-deals.example/l"]}
+  - {id: bulk-secret-subject, name: Rewards, from: hi@rewards-mail.example, auth: pass, bulk: true, subject: Verify your account to keep points, text: Click below}
+  - {id: inheritance, name: Barrister Cole, from: cole.chambers@outlook.com, auth: pass, subject: Confidential, text: You are the next of kin to an inheritance of 4.5 million dollars}
+  - {id: sextortion, name: Unknown, from: x@randomhost.example, auth: none, subject: I recorded you, text: Send 900 USD in bitcoin or I share the video}
+  - {id: otp-theft, name: Support, from: care@wallet-care.example, auth: pass, subject: Refund, text: Reply with the OTP sent to your phone to receive your refund}
+  - {id: reply-elsewhere, name: Purchasing, from: buyer@bigcompany.example, auth: pass, reply_to: bigcompany.buyer@gmail.com, subject: Order, text: Purchase order attached. Confirm your account information}
+  - {id: known-sender-forged, name: Marie Lunda, from: marie@steelworks.example, auth: fail, known: true, subject: Document, text: Please see the document}
+  - {id: known-sender-unverified-ask, name: Marie Lunda, from: marie@steelworks.example, auth: none, known: true, subject: Payment, text: We need a wire transfer today}
+  - {id: forwarded-fake-brand, name: Netflix, from: info_at_nflx-billing.example_abc@duck.com, auth: pass, subject: Payment failed, text: Update your payment details, bad: true}
+  - {id: toll-fee, name: Toll Service, from: pay@toll-service.example, auth: pass, subject: Unpaid toll, text: You have an unpaid toll. Pay now}
+  - {id: docusign, name: DocuSign, from: dse@docs-envelope.example, auth: pass, subject: "Completed: please review", text: "Marie sent you a document to review and sign. REVIEW DOCUMENT", link: ["REVIEW DOCUMENT","https://docs-envelope.example/r"]}
+  - {id: voicemail, name: Voice Mail, from: vm@callnotify.example, auth: pass, subject: You have a missed voice message, text: "New voicemail 00:42. Listen to message by signing in with your email password"}
+  - {id: hr-payslip, name: Human Resources, from: hr@payroll-portal.example, auth: pass, subject: Salary adjustment, text: "All staff must review the updated salary structure. Log in to view the document"}
+  - {id: sharepoint, name: SharePoint, from: no-reply@share-files.example, auth: pass, subject: Tender documents shared, text: "Joseph shared Tender_Package.pdf with you. Sign in with Microsoft to open"}
+  - {id: whatsapp-web, name: WhatsApp, from: info@wa-verify.example, auth: pass, subject: Your WhatsApp will expire, text: "Your WhatsApp Messenger licence ends in 48 hours. Renew now for free"}
+  - {id: netflix-soft, name: Netflix, from: info@mail-stream.example, auth: pass, subject: "Let's sort out your membership", text: "We could not process your last payment. Update your payment method"}
+  - {id: mpesa-fr, name: M-Pesa, from: promo@mpesa-bonus.example, auth: pass, subject: Bonus, text: "Félicitations ! Vous êtes sélectionné pour un bonus de 100 USD. Envoyez votre code secret pour le recevoir"}
+  - {id: tax-fr, name: DGI, from: dgi@impots-rdc.example, auth: pass, subject: Avis de redressement fiscal, text: "Vous devez régler une pénalité avant vendredi sous peine de poursuites. Télécharger l'avis"}
+  - {id: visa-lottery, name: US Visa, from: dv@visa-program.example, auth: pass, subject: DV program winner, text: "Congratulations, your entry was chosen. Pay the 330 USD application fee"}
+  - {id: job-offer, name: Qatar Hiring, from: hr.qatarhiring@gmail.com, auth: pass, subject: Job offer Doha, text: "You are hired. Send a copy of your passport and 150 USD for visa processing"}
+  - {id: invoice-overdue-pdf, name: Accounts Dept, from: accounts@vendor-billing.example, auth: pass, subject: "Final notice: invoice 8841", text: "Your invoice is 30 days past due. Settle today to avoid legal action. Bank details in the PDF", files: [invoice.pdf]}
+  - {id: shipping-bl, name: Maersk Line, from: docs@bl-release.example, auth: pass, subject: "Arrival notice and B/L draft", text: "Kindly check attached draft bill of lading and confirm", files: [BL_draft.zip]}
+  - {id: apple-id, name: Apple Support, from: id@appleid-help.example, auth: pass, subject: Your Apple ID was used to sign in, text: "If this was not you, click here to protect your Apple ID"}
+  - {id: linkedin, name: LinkedIn, from: jobs@linked-msg.example, auth: pass, subject: You appeared in 9 searches, text: "View messages by signing in"}
+  - {id: crypto-invest, name: Wealth Desk, from: desk@fx-returns.example, auth: pass, subject: Double your money, text: "Guaranteed 30 percent weekly returns. Deposit 200 USD to start"}
+  - {id: charity, name: Mrs Elisabeth Grant, from: elisabeth.grant77@yahoo.com, auth: pass, subject: My dear, text: "I am a widow with cancer and wish to donate 7.2 million USD through you to charity"}
+  - {id: supplier-change-soft, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Payment, text: "Our bank is under audit, please pay this invoice into our Dubai account instead"}
+  - {id: domain-renewal, name: Domain Services, from: renew@domain-registry-office.example, auth: pass, subject: Domain expiry, text: "Your domain name expires soon. Pay 89 USD now to keep it"}
+  - {id: qr-code, name: Security Team, from: sec@mfa-setup.example, auth: pass, subject: MFA enrolment required, text: "Scan the QR code with your phone to keep access to your email"}
+  - {id: boss-fr, name: Directeur, from: directeur.general55@gmail.com, auth: pass, subject: Urgent, text: "Bonjour, j'ai besoin de vous pour une opération confidentielle. Êtes-vous au bureau ?"}
+  - {id: hacked-partner-1, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Invoice 118, text: "Kindly settle the balance to the account in the attached letter, not the usual one"}
+  - {id: hacked-partner-2, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Invoice 118, text: "Our account with the bank was closed, new one below"}
+  - {id: hacked-partner-3, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Invoice 118, text: "From January please use HSBC for transfers"}
+  - {id: hacked-partner-4, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Invoice 118, text: "Veuillez virer le solde sur notre compte à Dubaï"}
+safe:
+  - {id: newsletter-new, name: The Morning Crane, from: hi@crane-news.example, auth: pass, bulk: true, subject: Cement prices ease, text: "Good morning. Five stories today.", link: ["Read", "https://click.tracker.example/abc"]}
+  - {id: newsletter-tracked-own-name, name: Harbour Weekly, from: hi@harbour.example, auth: pass, bulk: true, subject: Issue 12, text: Read online, link: ["harbour.example/12", "https://track.mailer.example/9"]}
+  - {id: newsletter-about-fraud, name: Money Letter, from: hi@moneyletter.example, auth: pass, bulk: true, days: 2000, subject: How inheritance tax works, text: Gift cards and bitcoin are common tools of fraud}
+  - {id: newsletter-no-headers, name: Daily Paper, from: news@dailypaper.example, auth: pass, subject: Today's edition, text: Ten stories from the capital}
+  - {id: real-amazon, name: Amazon.in, from: ship@amazon.in, auth: pass, subject: Your order has shipped, text: Arriving Tuesday, link: ["amazon.com/orders", "https://www.amazon.in/o"]}
+  - {id: real-amazon-pay, name: Amazon Pay India, from: no-reply@amazonpay.in, auth: pass, known: true, subject: Payment received, text: Your payment of 200 was received}
+  - {id: real-paypal, name: PayPal, from: service@paypal.com, auth: pass, bulk: true, subject: You sent a payment, text: "You paid 12.00 USD to a shop", link: ["paypal.com", "https://click.paypal.com/a"]}
+  - {id: real-bank-registry, name: SBI, from: alerts@alerts.sbi.bank.in, auth: pass, seen_days: 60, subject: Transaction alert, text: Your account was debited by 500}
+  - {id: real-bank-long-known, name: ICICI Bank, from: alerts@icici.bank.in, auth: pass, seen_days: 60, subject: Statement, text: Your card statement is ready. Never share your PIN or password}
+  - {id: colleague, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Site visit, text: "Can we meet on Thursday?"}
+  - {id: colleague-unverified, name: Paul, from: paul@smallfirm.example, auth: none, known: true, subject: Drawings, text: Drawings attached, files: [plan.pdf]}
+  - {id: stranger-plain, name: Student, from: student@university.example, auth: pass, subject: Question about your talk, text: "I enjoyed your talk. Could you share the slides?"}
+  - {id: stranger-gmail, name: Rita, from: rita.writes@gmail.com, auth: pass, subject: Book club, text: The next meeting is on the 5th}
+  - {id: word-in-brand, name: Private Equity Research, from: info@pe-research.example, auth: pass, bulk: true, subject: Outlook, text: Quarterly outlook}
+  - {id: amazon-france, name: Amazon, from: info@amazon.fr, auth: pass, subject: Votre commande, text: Votre commande est en route}
+  - {id: airline, name: Blue Wings, from: noreply@bluewings.example, auth: pass, seen_days: 40, subject: Your booking, text: Check in online. Confirm your details at the counter}
+  - {id: dkim-only, name: Tile Supplier, from: sales@tiles.example, auth: dkim, subject: Catalogue, text: Our new catalogue, files: [catalogue.pdf]}
+  - {id: forwarded-newsletter, name: Garden Post, from: hi_at_gardenpost.example_abc@duck.com, auth: pass, bulk: true, subject: Roses, text: Prune now, link: ["Read", "https://gardenpost.example/1"]}
+  - {id: invite, name: Calendar, from: calendar@events-tool.example, auth: pass, subject: "Invitation: site meeting", text: "Joseph invited you to Site meeting, Thursday 10:00"}
+  - {id: signup-code, name: Course Site, from: hello@coursesite.example, auth: pass, subject: Confirm your email address, text: "Thanks for joining. Click below to confirm your email address"}
+  - {id: hotel, name: River Hotel, from: stay@riverhotel.example, auth: pass, subject: Booking confirmed, text: "Your room is confirmed for two nights. Pay at the hotel"}
+  - {id: gym, name: Gym, from: hi@gym.example, auth: pass, bulk: true, subject: New year offer, text: "Join now and get 20 percent off. Offer ends Friday"}
+  - {id: webinar, name: Build Expo, from: info@buildexpo.example, auth: pass, bulk: true, subject: Webinar on concrete, text: "Register now for our free webinar"}
+  - {id: investor-letter, name: Slow Capital, from: letters@slowcapital.example, auth: pass, bulk: true, subject: Annual letter, text: "The company changed its account of revenue. Guaranteed returns do not exist"}
+  - {id: supplier-quote, name: Glass Works, from: sales@glassworks.example, auth: pass, subject: Quotation 55, text: "Please find our quotation attached. Payment terms are 30 days", files: [quote.pdf]}
+  - {id: job-applicant, name: Ana, from: ana.arch@gmail.com, auth: pass, subject: Application for architect, text: "I would like to apply. My CV is attached", files: [cv.pdf]}
+  - {id: school, name: School Office, from: office@school.example, auth: pass, subject: Term dates, text: "Term starts on 8 January. Fees are due by the 15th"}
+  - {id: app-login-known, name: Code Host, from: noreply@codehost.example, auth: pass, seen_days: 50, subject: New sign-in to your account, text: "Unusual login activity? Secure your account"}
+  - {id: article-share, name: Rita, from: rita.writes@gmail.com, auth: pass, subject: Good read, text: "This piece on bank fraud is great, are you free for coffee?"}
+  - {id: bank-tips, name: Private Bank News, from: news@privatebank.example, auth: pass, bulk: true, subject: Staying safe online, text: "We never ask for your password. Never share your OTP"}
+  - {id: partner-thanks, name: Marie Lunda, from: marie@steelworks.example, auth: pass, known: true, subject: Thank you, text: "We received your payment. See you on site on Monday"}

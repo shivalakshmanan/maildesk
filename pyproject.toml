@@ -1,0 +1,17 @@
+[project]
+name = "maildesk"
+version = "0.1.0"
+description = "Warns you about malicious email twice a day, on your own server, with code first and AI last."
+requires-python = ">=3.12"
+license = "MIT"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
