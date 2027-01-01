@@ -1,0 +1,22 @@
+# maildesk
+Checks mailboxes twice a day and reports suspicious emails on WhatsApp. Runs in Docker on a small server.
+
+## Commands
+- Install: `python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt`
+- Test: `pytest -q`
+- Style check: `ruff check .`
+- Server setup: see `docs/install.md`
+
+## Structure
+- `src/maildesk/`: the app; `worker.py` reads mail, `web.py` is the website
+- `src/maildesk/drill.yaml`: made-up emails used to test the checks
+- `tests/`: tests
+
+## Rules for this project
+- Explain changes in plain English. Short take first, then bullets.
+- Ask before you build, delete, push or publish anything.
+- Never read or commit `.env` files, passwords or keys.
+- Never invent facts or numbers. Ask if something is missing.
+- Run the tests before saying something works.
+- This repo is public. Use made-up people and `.example` addresses only, never real emails.
+- Keep mail access read-only, and keep mail passwords and the AI key out of the website container.
