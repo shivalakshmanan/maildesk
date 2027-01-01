@@ -2,9 +2,9 @@
 Checks mailboxes twice a day and reports suspicious emails on WhatsApp. Runs in Docker on a small server.
 
 ## Commands
-- Install: `python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt`
-- Test: `pytest -q`
-- Style check: `ruff check .`
+- Install: `uv venv --python 3.13 && uv pip install -r requirements-dev.txt`
+- Test: `uv run --no-project pytest -q`
+- Style check: `uv run --no-project ruff check .`
 - Server setup: see `docs/install.md`
 
 ## Structure

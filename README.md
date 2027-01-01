@@ -65,9 +65,9 @@ It can miss an attack. Treat a quiet message as "nothing obvious", not as a guar
 ## Run it
 
 ```
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements-dev.txt
-pytest
+uv venv --python 3.13       # get uv first: https://docs.astral.sh/uv/
+uv pip install -r requirements-dev.txt
+uv run --no-project pytest
 ```
 
 To put it on a server, see [docs/install.md](docs/install.md).
