@@ -48,8 +48,10 @@ class Reading(BaseModel):
     at: time = time(8, 0)
     picks: int = Field(7, ge=3, le=12)      # one of them is a surprise
     news_lines: int = Field(5, ge=0, le=10)
+    news_from: list[str] = ["News"]         # the sections that news lines may come from
     interests: list[str] = []
     avoid: list[str] = []
+    at_most_from: dict[str, int] = {}       # region -> how many picks, and how many news lines, may be about it
     sections: dict[str, list[str]] = {}     # section -> words in a sender's name or domain; only these senders are read
     paywalled: list[str] = []               # sites whose links should say so
     model: str = "gemini-3.5-flash-lite"

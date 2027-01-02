@@ -20,6 +20,11 @@ from .store import Store, now, stamp
 log = logging.getLogger(__name__)
 PER_SENDER = 2                              # of the picks
 PER_TOPIC = 2
+FIELDS = {topic: field for field, topics in {          # near neighbours, so that investing and economy count as one field
+    "money": ("Investing", "Economy", "Business"), "machines": ("AI", "Tech"),
+    "mind": ("Philosophy", "Spirituality", "Psychology"),
+    "places": ("Real estate", "Construction", "Architecture", "Cities", "Design"), "nature": ("Nature", "Climate", "Energy"),
+    "people": ("Stories", "Life", "Work", "Celebrity"), "affairs": ("World", "Politics")}.items() for topic in topics}
 NEWS_PER_SENDER = 3
 MINUTES = 30                                # of full text among the picks
 HALF_LIFE = 56                              # days after which something you did counts half
@@ -69,7 +74,7 @@ def taste(store: Store, at: datetime | None = None) -> tuple[dict[str, float], d
 def score(story: Story, grade: Grade, topics: dict[str, float], senders: dict[str, float]) -> Scored:
     """Out of 100. Your stated interests lead; what you read moves a story by at most 7.5 points up or down, twice."""
     parts = {"interests": 50 * grade.fit / 3, "substance": 10 * grade.strong / 3, "topic": 15 * topics.get(grade.topic, 0.5),
-             "sender": 15 * senders.get(story.domain, 0.5), "placing": 10 * story.placing}
+             "sender": 15 * senders.get(story.domain, 0.5), "placing": 0 if story.kind == "headline" else 10 * story.placing}
     return Scored(story, grade, {k: round(v, 1) for k, v in parts.items()})
 
 
@@ -97,35 +102,56 @@ def _drop_same_event(ranked: list[Scored], groups: list[list[str]]) -> list[Scor
     return out
 
 
-def choose(ranked: list[Scored], picks: int, lines: int) -> tuple[list[Scored], Scored | None, list[Scored]]:
-    """The picks, the surprise and the news lines. Never pads: a thin week gives a short issue."""
+def choose(ranked: list[Scored], picks: int, lines: int, news_from: list[str],
+           at_most_from: dict[str, int] | None = None) -> tuple[list[Scored], Scored | None, list[Scored]]:
+    """The picks, the surprise and the news lines. Never pads: a thin week gives a short issue.
+
+    The first round takes the best of each field from a different sender each time. Only if places are left does a
+    second round let a field or a sender come back once."""
+    caps = at_most_from or {}
     reads = [s for s in ranked if s.grade.lasting and not s.grade.junk and s.story.kind != "briefing"]
     chosen: list[Scored] = []
-    senders, topics, minutes = Counter(), Counter(), 0
-    for s in reads:
-        if len(chosen) == picks - 1:
-            break
-        if s.grade.fit < 1 or (s.grade.fit == 1 and s.grade.strong < 2):
-            continue
-        if senders[s.story.domain] >= PER_SENDER or topics[s.grade.topic] >= PER_TOPIC or minutes + s.story.minutes > MINUTES:
-            continue
+    senders, topics, fields, places = Counter(), Counter(), Counter(), Counter()
+
+    def fits(s: Scored, per_sender: int) -> bool:
+        return (senders[s.story.domain] < per_sender and topics[s.grade.topic] < PER_TOPIC
+                and places[s.grade.region] < caps.get(s.grade.region, picks)
+                and sum(c.story.minutes for c in chosen) + s.story.minutes <= MINUTES
+                and not (s.story.kind == "headline" and any(c.story.kind == "headline" for c in chosen)))
+
+    def take(s: Scored) -> None:
         chosen.append(s)
         senders[s.story.domain] += 1
         topics[s.grade.topic] += 1
-        minutes += s.story.minutes
-    odd = [s for s in reads if s not in chosen and s.grade.fit <= 1 and s.grade.strong >= 2 and topics[s.grade.topic] == 0
-           and senders[s.story.domain] < PER_SENDER and minutes + s.story.minutes <= MINUTES]
+        fields[FIELDS.get(s.grade.topic, s.grade.topic)] += 1
+        places[s.grade.region] += 1
+
+    for again in (False, True):
+        for s in reads:
+            if len(chosen) == picks - 1:
+                break
+            if s in chosen or s.grade.fit < 1 or (s.grade.fit == 1 and s.grade.strong < 2):
+                continue
+            if fits(s, PER_SENDER if again else 1) and fields[FIELDS.get(s.grade.topic, s.grade.topic)] < (2 if again else 1):
+                take(s)
+    chosen.sort(key=lambda s: -s.score)
+    odd = [s for s in reads if s not in chosen and s.grade.fit <= 1 and s.grade.strong >= 2
+           and not fields[FIELDS.get(s.grade.topic, s.grade.topic)] and fits(s, PER_SENDER)]
     surprise = max(odd, key=lambda s: (s.grade.strong, -s.grade.fit, s.score), default=None)
     news: list[Scored] = []
-    told = Counter()
+    told, about, where = Counter(), Counter(), Counter()
     for s in ranked:
         if len(news) == lines:
             break
         if (s.grade.lasting or s.grade.junk or s.story.kind == "briefing" or len(s.story.title.split()) < 5
+                or s.story.section not in news_from or about[s.grade.topic] >= PER_TOPIC
+                or where[s.grade.region] >= caps.get(s.grade.region, lines)
                 or s.grade.fit + s.grade.strong < 2 or told[s.story.domain] >= NEWS_PER_SENDER):
             continue
         news.append(s)
         told[s.story.domain] += 1
+        about[s.grade.topic] += 1
+        where[s.grade.region] += 1
     return chosen, surprise, news
 
 
@@ -182,9 +208,9 @@ def make(desk: Desk, at: datetime | None = None, grader: Grader | None = None) -
     topics, senders = taste(store)
     ranked = sorted((score(s, grades[s.id], topics, senders) for s in fresh), key=lambda s: -s.score)
     useful = [s for s in ranked if not s.grade.junk]
-    front = [s for s in useful if s.grade.lasting][:30] + [s for s in useful if not s.grade.lasting][:20]
+    front = [s for s in useful if s.grade.lasting][:45] + [s for s in useful if not s.grade.lasting][:20]
     ranked = _drop_same_event(ranked, grader.same_event([s.story for s in front]))
-    picks, surprise, lines = choose(ranked, reading.picks, reading.news_lines)
+    picks, surprise, lines = choose(ranked, reading.picks, reading.news_lines, reading.news_from, reading.at_most_from)
 
     notes = [f"Could not read {' and '.join(found.failed)}, so its newsletters are missing."] if found.failed else []
     if by_words:
@@ -192,7 +218,7 @@ def make(desk: Desk, at: datetime | None = None, grader: Grader | None = None) -
     if junk := sum(s.grade.junk for s in ranked):
         notes.append(f"Left out as adverts, appeals or notices: {junk}.")
     if found.silent:
-        notes.append(f"Nothing usable was found in mail from {', '.join(found.silent[:5])}.")
+        notes.append(f"Nothing to show from: {'; '.join(found.silent[:8])}.")
     store.run("INSERT INTO issues(day,made_at,emails,senders,notes) VALUES(?,?,?,?,?) ON CONFLICT(day) DO UPDATE SET "
               "made_at=excluded.made_at,emails=excluded.emails,senders=excluded.senders,notes=excluded.notes",
               day, stamp(), found.emails, found.senders, json.dumps(notes))
@@ -216,7 +242,7 @@ def _save(store: Store, issue: int, rank: int, s: Scored, place: str, why: str) 
     number = hashlib.sha256(f"{issue}|{x.id}".encode()).hexdigest()[:16]     # the same if made again
     blurb, body = "" if x.blurb == x.title else x.blurb, json.dumps(x.body, ensure_ascii=False)
     values = (number, issue, place, rank, x.section, s.grade.topic, x.source, x.domain, x.kind, x.title, blurb, x.url, x.open_url,
-              body, x.minutes, x.seen_in + s.also, s.score, json.dumps(s.parts), why)
+              body, x.minutes, x.seen_in + s.also, s.score, json.dumps(s.parts), why, s.grade.region)
     store.run(f"INSERT OR REPLACE INTO stories VALUES({','.join('?' * len(values))})", *values)  # noqa: S608 - question marks only
 
 

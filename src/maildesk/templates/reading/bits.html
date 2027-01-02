@@ -1,6 +1,9 @@
 {%- macro out(s, run="") -%}
 href="{{ s.href }}{% if s.here and run %}?run={{ run }}{% endif %}"{% if not s.here %} target="_blank" rel="noopener"{% endif %}
 {%- endmacro -%}
+{%- macro size(s) -%}
+{{ " xlong" if s.title|length > 100 else " long" if s.title|length > 55 else "" }}
+{%- endmacro -%}
 {%- macro meta(s) -%}
 {{ s.source }}, {% if s.here %}{{ s.minutes }} min, read here{% else %}opens on its own site{% endif %}
 {%- if s.paywalled %} <b class="pay">Likely behind a paywall</b>{% endif %}

@@ -27,10 +27,12 @@ reading:
   at: "08:00"
   interests: [architecture and cities, value investing, automation and AI, essays and long stories]
   avoid: [celebrity news, sport, shopping and product picks]
+  at_most_from: {US: 2}                     # US, Europe, India, Asia, Africa, Middle East, Latin America or Global
   sections:                                 # only senders listed here are read; words from their name or domain
     News: [Morning Post]
     Investments: [Patient Letter]
     Stories: [Longform Club]
+  news_from: [News]                         # the sections that news lines may come from
   paywalled: []                             # sites whose links should carry a warning, such as magazine.example
   model: gemini-3.5-flash-lite
   monthly_cap_usd: 0.75                     # part of the cap above, never on top of it
