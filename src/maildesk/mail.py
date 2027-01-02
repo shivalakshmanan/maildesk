@@ -113,6 +113,11 @@ def _bodies(message: EmailMessage) -> tuple[str, str]:
     return plain, html
 
 
+def bodies(raw: bytes) -> tuple[str, str]:
+    """The plain and the HTML version of a raw email."""
+    return _bodies(email.message_from_bytes(raw, policy=policy.default))  # type: ignore[arg-type]
+
+
 def _read_html(html: str) -> tuple[str, list[Link]]:
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(["script", "style", "head"]):

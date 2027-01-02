@@ -5,6 +5,7 @@
 <button name="decision" value="{{ decision }}"{% if main %} class="main"{% endif %}>{{ label }}</button></form>
 {% endmacro %}
 {% block body %}
+<p class="dim"><a href="/">Your reading</a></p>
 <header><h1>Mail check</h1><form method="post" action="/signout"><button>Sign out</button></form></header>
 {% if last %}
 <p class="dim">Last full check: {{ last.finished_at|when }}.{% if last.failed %} <strong>Could not read {{ last.failed }}.</strong>{% endif %}

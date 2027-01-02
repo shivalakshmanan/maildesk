@@ -7,7 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Account(BaseModel):
@@ -39,6 +39,25 @@ class AI(BaseModel):
     usd_per_million_output: float = 7.50    # thinking tokens are billed as output
 
 
+class Reading(BaseModel):
+    """The weekly issue. Off until you switch it on."""
+    enabled: bool = False                   # make an issue every week
+    announce: bool = False                  # and send its link; leave off until a trial issue was good
+    title: str = "Stet"
+    weekday: int = Field(6, ge=0, le=6)     # 0 is Monday, 6 is Sunday
+    at: time = time(8, 0)
+    picks: int = Field(7, ge=3, le=12)      # one of them is a surprise
+    news_lines: int = Field(5, ge=0, le=10)
+    interests: list[str] = []
+    avoid: list[str] = []
+    sections: dict[str, list[str]] = {}     # section -> words in a sender's name or domain; only these senders are read
+    paywalled: list[str] = []               # sites whose links should say so
+    model: str = "gemini-3.5-flash-lite"
+    monthly_cap_usd: float = 0.75           # part of the cap above, so reading can never use up the warnings' share
+    usd_per_million_input: float = 0.30
+    usd_per_million_output: float = 2.50
+
+
 class Settings(BaseModel):
     timezone: str = "UTC"
     site_url: str = "http://localhost:8000"
@@ -46,6 +65,7 @@ class Settings(BaseModel):
     schedule: Schedule = Schedule()
     ai: AI = AI()
     protected_brands: dict[str, list[str]] = {}
+    reading: Reading = Reading()
 
     @property
     def tz(self) -> ZoneInfo:

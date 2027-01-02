@@ -1,0 +1,50 @@
+{% extends "reading/paper.html" %}
+{% from "reading/bits.html" import out, meta, toggle, row %}
+{% block title %}{{ paper }}, {{ issue|day }}{% endblock %}
+{% block top %}{% endblock %}
+{% block body %}
+{% set front = picks + ([surprise] if surprise else []) %}
+<header class="mast"><div class="w">
+  <div class="date"><span>{{ issue|day }}</span><span>Issue {{ issue.id }}</span></div>
+  <div class="mh"><div>
+    <h1 class="name">{{ paper }}</h1>
+    {% if front %}<ol class="dots">{% for s in front %}
+      <li><a class="dot{% if not s.here %} lk{% endif %}{% if 'opened' in s.marks %} on{% endif %}" href="#s{{ s.id }}" aria-label="{{ s.title }}">
+      {%- if s.here %}{{ s.minutes }}{% else %}↗{% endif %}</a></li>{% endfor %}</ol>{% endif %}
+    <p class="said"><b>{{ front|length }} picks{% if lines %} and {{ lines|length }} news lines{% endif %}.</b>
+      From {{ issue.emails }} newsletters. Read these and you are done.</p>
+  </div>
+  {% if front|selectattr("here")|list|length > 1 %}
+  <div class="tm1" id="dial" hidden>{% for s in front if s.here %}<i data-id="{{ s.id }}" data-min="{{ s.minutes }}" data-title="{{ s.title }}"></i>{% endfor %}</div>
+  {% endif %}</div>
+</div></header>
+{{ super() }}
+<main class="w">
+{% for note in notes %}<p class="note">{{ note }}</p>{% endfor %}
+{% if not front %}<p class="lead">A thin week. Nothing was good enough to be a pick, so there is none.</p>{% endif %}
+<div class="front">
+{% for s in front %}
+<article class="c {{ 'r1' if loop.first else 'r3' }}{% if s.place == 'surprise' %} odd{% endif %}" id="s{{ s.id }}">
+  {% if s.place == "surprise" %}<p class="mv">The surprise</p>{% endif %}
+  <a {{ out(s) }}>
+    <span class="art" data-art="{{ s.topic }}" data-title="{{ s.title }}"></span>
+    <h2 class="h {{ s.voice }}">{{ s.title }}</h2>
+    {% if s.blurb %}<p class="bl">{{ s.blurb|truncate(260) }}</p>{% endif %}
+  </a>
+  <p class="m"><i></i>{{ meta(s) }}</p>
+  <p class="y">{{ s.why }}</p>
+  {{ toggle(s, "save", "Save") }}
+</article>
+{% endfor %}
+</div>
+{% if lines %}
+<section class="news"><h2 class="vN">In the news</h2><ul>{% for s in lines %}{{ row(s) }}{% endfor %}</ul></section>
+{% endif %}
+</main>
+<section class="fin"><div class="w">
+  <h2>That is the issue</h2>
+  <p>Say what was worth it and copy your report. It takes a minute, and it makes the next issue better.</p>
+  <p class="row"><a class="b go" href="/issue/{{ issue.id }}/report">Finish and get my report</a>
+  {% if more %}<a class="b" href="/issue/{{ issue.id }}/all">{{ more }} more stories, if you want them</a>{% endif %}</p>
+</div></section>
+{% endblock %}

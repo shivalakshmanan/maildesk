@@ -28,7 +28,7 @@ form.addEventListener("submit", async (event) => {
       document.querySelector("#recovery").hidden = false;
       form.hidden = true;
     } else {
-      location.href = "/check";
+      location.href = "/";
     }
   } catch (error) {
     note.textContent = error.name === "NotAllowedError" ? "Cancelled or timed out. Please try again."
