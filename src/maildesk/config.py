@@ -48,6 +48,7 @@ class Reading(BaseModel):
     at: time = time(8, 0)
     picks: int = Field(7, ge=3, le=12)      # one of them is a surprise
     news_lines: int = Field(5, ge=0, le=10)
+    news_from: list[str] = ["News"]         # the sections that news lines may come from
     interests: list[str] = []
     avoid: list[str] = []
     sections: dict[str, list[str]] = {}     # section -> words in a sender's name or domain; only these senders are read

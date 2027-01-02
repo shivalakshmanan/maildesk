@@ -20,6 +20,7 @@ from .store import Store, now, stamp
 log = logging.getLogger(__name__)
 PER_SENDER = 2                              # of the picks
 PER_TOPIC = 2
+HEADLINES = 1                               # from senders that list bare headlines: too little to judge them by
 NEWS_PER_SENDER = 3
 MINUTES = 30                                # of full text among the picks
 HALF_LIFE = 56                              # days after which something you did counts half
@@ -97,11 +98,12 @@ def _drop_same_event(ranked: list[Scored], groups: list[list[str]]) -> list[Scor
     return out
 
 
-def choose(ranked: list[Scored], picks: int, lines: int) -> tuple[list[Scored], Scored | None, list[Scored]]:
+def choose(ranked: list[Scored], picks: int, lines: int,
+           news_from: list[str]) -> tuple[list[Scored], Scored | None, list[Scored]]:
     """The picks, the surprise and the news lines. Never pads: a thin week gives a short issue."""
     reads = [s for s in ranked if s.grade.lasting and not s.grade.junk and s.story.kind != "briefing"]
     chosen: list[Scored] = []
-    senders, topics, minutes = Counter(), Counter(), 0
+    senders, topics, minutes, bare = Counter(), Counter(), 0, 0
     for s in reads:
         if len(chosen) == picks - 1:
             break
@@ -109,7 +111,10 @@ def choose(ranked: list[Scored], picks: int, lines: int) -> tuple[list[Scored], 
             continue
         if senders[s.story.domain] >= PER_SENDER or topics[s.grade.topic] >= PER_TOPIC or minutes + s.story.minutes > MINUTES:
             continue
+        if s.story.kind == "headline" and bare >= HEADLINES:
+            continue
         chosen.append(s)
+        bare += s.story.kind == "headline"
         senders[s.story.domain] += 1
         topics[s.grade.topic] += 1
         minutes += s.story.minutes
@@ -117,15 +122,17 @@ def choose(ranked: list[Scored], picks: int, lines: int) -> tuple[list[Scored], 
            and senders[s.story.domain] < PER_SENDER and minutes + s.story.minutes <= MINUTES]
     surprise = max(odd, key=lambda s: (s.grade.strong, -s.grade.fit, s.score), default=None)
     news: list[Scored] = []
-    told = Counter()
+    told, about = Counter(), Counter()
     for s in ranked:
         if len(news) == lines:
             break
         if (s.grade.lasting or s.grade.junk or s.story.kind == "briefing" or len(s.story.title.split()) < 5
+                or s.story.section not in news_from or about[s.grade.topic] >= PER_TOPIC
                 or s.grade.fit + s.grade.strong < 2 or told[s.story.domain] >= NEWS_PER_SENDER):
             continue
         news.append(s)
         told[s.story.domain] += 1
+        about[s.grade.topic] += 1
     return chosen, surprise, news
 
 
@@ -184,7 +191,7 @@ def make(desk: Desk, at: datetime | None = None, grader: Grader | None = None) -
     useful = [s for s in ranked if not s.grade.junk]
     front = [s for s in useful if s.grade.lasting][:30] + [s for s in useful if not s.grade.lasting][:20]
     ranked = _drop_same_event(ranked, grader.same_event([s.story for s in front]))
-    picks, surprise, lines = choose(ranked, reading.picks, reading.news_lines)
+    picks, surprise, lines = choose(ranked, reading.picks, reading.news_lines, reading.news_from)
 
     notes = [f"Could not read {' and '.join(found.failed)}, so its newsletters are missing."] if found.failed else []
     if by_words:

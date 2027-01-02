@@ -26,7 +26,7 @@ def test_picks_surprise_and_news():
     picks = placed(d, "pick")
     assert len(picks) == 5 and "How a village taught itself architecture" in picks
     assert placed(d, "surprise") == ["The lighthouse keeper who mapped the moon"]
-    assert len(placed(d, "line")) == 3 and not set(placed(d, "line")) & set(picks)
+    assert len(placed(d, "line")) == 2 and not set(placed(d, "line")) & set(picks)
 
 
 def test_adverts_old_mail_and_private_mail_stay_out():
@@ -41,6 +41,22 @@ def test_no_more_than_two_picks_per_sender():
             for w in ("one apple", "two bridges", "three candles", "four deserts", "five engines")]
     d, _ = made(mail=[eml("Longform Club", "club@longform.example", "Five", cards(many), date(1))])
     assert len(placed(d, "pick")) == 2                           # short rather than padded
+
+
+def scored(n, topic="AI", section="News", kind="inner", lasting=False, domain=None):
+    story = two_stories()[0].model_copy(update={"id": str(n), "section": section, "kind": kind, "domain": domain or f"s{n}.example",
+                                                "title": f"A headline with enough words {n}", "minutes": 0})
+    return issue.Scored(story, Grade(n=0, topic=topic, fit=3, strong=3, lasting=lasting, junk=False), {"interests": 50 - n})
+
+
+def test_news_lines_are_news_and_not_all_on_one_topic():
+    ranked = [scored(1, section="Tech"), scored(2), scored(3), scored(4), scored(5, topic="World")]
+    assert [s.story.id for s in issue.choose(ranked, 7, 5, ["News"])[2]] == ["2", "3", "5"]
+
+
+def test_one_bare_headline_at_most_among_the_picks():
+    ranked = [scored(n, topic=f"T{n}", kind="headline", lasting=True) for n in (1, 2)] + [scored(3, lasting=True)]
+    assert [s.story.id for s in issue.choose(ranked, 7, 5, ["News"])[0]] == ["1", "3"]
 
 
 def test_links_go_to_you_and_never_to_the_ai():

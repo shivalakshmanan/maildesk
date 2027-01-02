@@ -31,6 +31,7 @@ reading:
     News: [Morning Post]
     Investments: [Patient Letter]
     Stories: [Longform Club]
+  news_from: [News]                         # the sections that news lines may come from
   paywalled: []                             # sites whose links should carry a warning, such as magazine.example
   model: gemini-3.5-flash-lite
   monthly_cap_usd: 0.75                     # part of the cap above, never on top of it
