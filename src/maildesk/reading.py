@@ -101,7 +101,8 @@ def report(issue, stories: list[dict], title: str) -> str:
     for n, s in enumerate(picks, 1):
         parts = json.loads(s["parts"])
         out += [f"{n}. {s['title']}", f"   {_did(s)}",
-                f"   {s['source']}, {s['topic']}, {'surprise, ' if s['place'] == 'surprise' else ''}score {round(s['score'])} ("
+                f"   {s['source']}, {s['topic']}, {s['region'] or 'no region'}, "
+                f"{'surprise, ' if s['place'] == 'surprise' else ''}score {round(s['score'])} ("
                 + ", ".join(f"{k} {round(v)}" for k, v in parts.items()) + ")"]
     for name, items in (("NEWS LINES OPENED", [s for s in lines if s["marks"]]), ("ALSO OPENED OR SAVED", rest)):
         if items:

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import html as markup
 import logging
 import re
 from collections import Counter, defaultdict
@@ -57,6 +58,10 @@ def section_of(mail: Mail, sections: dict[str, list[str]]) -> str | None:
                  if any(re.search(rf"\b{re.escape(w)}\b", where, re.I) for w in words)), None)
 
 
+def _name(mail: Mail) -> str:
+    return markup.unescape(mail.from_name) or mail.sender_domain
+
+
 def _story(a: Article, mail: Mail, section: str, kind: str, placing: float) -> Story | None:
     readable = bool(a.body) and a.words >= READ_HERE
     opens = a.open_url or a.url or ""
@@ -66,8 +71,10 @@ def _story(a: Article, mail: Mail, section: str, kind: str, placing: float) -> S
         return None                         # nowhere to read it
     key = canonical(a.url) if a.url else ""
     number = hashlib.sha256(f"{mail.received_at:%G-%V}|{key}|{a.title}|{mail.from_addr}".encode()).hexdigest()[:16]
-    return Story(id=number, source=mail.from_name or mail.sender_domain, domain=owned(mail.sender_domain), section=section,
-                 kind=kind, title=a.title[:300], blurb=a.blurb, url=a.url or "", open_url=opens,
+    # A stray "+" or bullet goes, an opening quotation mark stays.
+    title = re.sub(r"^[\W_]+(?=\w)", lambda m: "".join(c for c in m[0] if c in "“‘\"'($€£₹#@"), a.title)
+    return Story(id=number, source=_name(mail), domain=owned(mail.sender_domain), section=section,
+                 kind=kind, title=title[:300], blurb=a.blurb, url=a.url or "", open_url=opens,
                  body=a.body if readable else [], minutes=a.minutes if readable else 0, seen_in=a.seen_in, placing=placing,
                  heading=a.topic)
 
@@ -115,6 +122,7 @@ def gather(settings: Settings, new_mail: Callable, since: datetime, days: int, s
     """Reads only senders listed under reading.sections. `skip` leaves out blocked senders and flagged emails."""
     groups: dict[str, list[tuple[Mail, Split, Inner]]] = defaultdict(list)
     section: dict[str, str] = {}
+    reason: dict[str, str] = {}
     result, used, seen = Gathered(), Counter(), Counter()
     for account in settings.accounts:
         try:
@@ -125,12 +133,15 @@ def gather(settings: Settings, new_mail: Callable, since: datetime, days: int, s
                     if name is None or mail.received_at < since or skip(mail):
                         continue
                     result.emails += 1
-                    who = f"{mail.from_name}|{mail.from_addr}"
+                    who = f"{_name(mail)}|{mail.from_addr}"
+                    reason[who] = "could not be taken apart"
                     seen[who] += 1
                     plain, html = bodies(raw)
                     split = split_email(html, plain, mail.subject)
                     if housekeeping(mail.subject, split):
+                        reason[who] = "a welcome, appeal or notice"
                         continue
+                    reason[who] = "no link and no full text"
                     groups[who].append((mail, split, inner_links(html, plain, split)))
                     section[who] = name
                 except Exception as e:  # noqa: BLE001 - one odd newsletter must not cost you the issue
@@ -144,5 +155,5 @@ def gather(settings: Settings, new_mail: Callable, since: datetime, days: int, s
         used[who] = len(found)
         stories += found
     result.stories, result.senders = merge(stories), sum(n > 0 for n in used.values())
-    result.silent = sorted({who.split("|")[0] for who in seen if not used[who]})
+    result.silent = sorted({f"{who.split('|')[0]} ({reason[who]})" for who in seen if not used[who]})
     return result

@@ -1,19 +1,19 @@
 {% extends "reading/paper.html" %}
-{% from "reading/bits.html" import out, toggle %}
+{% from "reading/bits.html" import out, size, toggle %}
 {% block title %}{{ s.title }}{% endblock %}
 {% block top %}<div class="rt w"><a href="/issue/{{ s.issue }}#s{{ s.id }}">Back</a><span>{{ s.source }}, {{ s.minutes }} min</span></div>
 <div class="pg"><i id="bar"></i></div>{% endblock %}
 {% block body %}
 <main data-reading="{{ s.id }}" data-minutes="{{ s.minutes }}">
 <header class="rh"><span class="art" data-art="{{ s.topic }}" data-title="{{ s.title }}"></span>
-<div class="z w"><h1 class="h {{ s.voice }}">{{ s.title }}</h1>
+<div class="z w"><h1 class="h {{ s.voice }}{{ size(s) }}">{{ s.title }}</h1>
 <p class="m">{{ s.source }}</p></div></header>
 <div class="bd w">{% for kind, text in s.body %}{% if kind == "h" %}<h2>{{ text }}</h2>{% else %}<p>{{ text }}</p>{% endif %}{% endfor %}
 <p class="m">Text from the newsletter; pictures and tables are left out.{% if s.open_url %} <a href="/go/{{ s.id }}" target="_blank" rel="noopener">Open the original</a>{% endif %}</p></div>
 <section class="fin" id="end"><div class="w">
 <h2>Worth it?</h2>
 <p class="row">{{ toggle(s, "more", "Worth it") }}{{ toggle(s, "less", "Not for me") }}{{ toggle(s, "save", "Save") }}</p>
-{% if next %}<a class="nx" {{ out(next, run) }}><small>Next, {{ next.minutes }} min</small><span class="h {{ next.voice }}">{{ next.title }}</span></a>
+{% if next %}<a class="nx" {{ out(next, run) }}><small>Next, {{ next.minutes }} min</small><span class="h {{ next.voice }}{{ size(next) }}">{{ next.title }}</span></a>
 {% else %}<p class="row"><a class="b go" href="/issue/{{ s.issue }}#s{{ s.id }}">Back to the issue</a></p>{% endif %}
 </div></section>
 </main>

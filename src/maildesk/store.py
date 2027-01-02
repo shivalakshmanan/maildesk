@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS issues(
 CREATE TABLE IF NOT EXISTS stories(
   id TEXT PRIMARY KEY, issue INT NOT NULL, place TEXT NOT NULL,             -- pick, surprise, line, more
   rank INT, section TEXT, topic TEXT, source TEXT, domain TEXT, kind TEXT, title TEXT, blurb TEXT, url TEXT, open_url TEXT,
-  body TEXT, minutes INT, seen_in INT, score REAL, parts TEXT, why TEXT);
+  body TEXT, minutes INT, seen_in INT, score REAL, parts TEXT, why TEXT,
+  region TEXT DEFAULT '');
 CREATE INDEX IF NOT EXISTS stories_by_issue ON stories(issue, place, rank);
 CREATE TABLE IF NOT EXISTS marks(                                           -- what you did with a story
   story TEXT, mark TEXT, at TEXT, seconds INT DEFAULT 0, PRIMARY KEY(story, mark));
@@ -65,6 +66,12 @@ class Store:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
+        if not any(r["name"] == "region" for r in self.db.execute("PRAGMA table_info(stories)")):
+            try:
+                self.db.execute("ALTER TABLE stories ADD COLUMN region TEXT DEFAULT ''")     # made before regions existed
+            except sqlite3.OperationalError as e:                # the other container was first
+                if "duplicate column" not in str(e):
+                    raise
 
     def one(self, sql: str, *args) -> sqlite3.Row | None:
         return self.db.execute(sql, args).fetchone()

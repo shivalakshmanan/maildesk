@@ -27,6 +27,7 @@ reading:
   at: "08:00"
   interests: [architecture and cities, value investing, automation and AI, essays and long stories]
   avoid: [celebrity news, sport, shopping and product picks]
+  at_most_from: {US: 2}                     # US, Europe, India, Asia, Africa, Middle East, Latin America or Global
   sections:                                 # only senders listed here are read; words from their name or domain
     News: [Morning Post]
     Investments: [Patient Letter]

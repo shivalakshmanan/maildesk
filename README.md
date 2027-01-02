@@ -33,7 +33,7 @@ inside each email (a daily briefing holds dozens of links), and shows at most se
 surprise from outside your topics. A thin week gives a short issue; it never pads.
 
 - **Code picks, the AI only grades.** A small model gives each headline a 0 to 3 for your interests and for substance. Code does the
-  rest: two picks per sender and per topic, one place per event, no stale news, nothing twice. No sentence you read is written by an AI.
+  rest: one pick per field and sender before any comes back, a limit you set per region, one place per event, no stale news, nothing twice. No sentence you read is written by an AI.
 - **It learns slowly and visibly.** What you read and mark moves a story by a few points, fades over weeks, and every pick says why it is there.
 - **A dial for the time you have.** It shortens the list to five or ten minutes and never adds to it. Only text that arrived in full
   has a reading time; for links to other sites the page says so instead of guessing.

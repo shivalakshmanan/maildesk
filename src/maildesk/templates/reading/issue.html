@@ -1,5 +1,5 @@
 {% extends "reading/paper.html" %}
-{% from "reading/bits.html" import out, meta, toggle, row %}
+{% from "reading/bits.html" import out, size, meta, toggle, row %}
 {% block title %}{{ paper }}, {{ issue|day }}{% endblock %}
 {% block top %}{% endblock %}
 {% block body %}
@@ -28,7 +28,7 @@
   {% if s.place == "surprise" %}<p class="mv">The surprise</p>{% endif %}
   <a {{ out(s) }}>
     <span class="art" data-art="{{ s.topic }}" data-title="{{ s.title }}"></span>
-    <h2 class="h {{ s.voice }}">{{ s.title }}</h2>
+    <h2 class="h {{ s.voice }}{{ size(s) }}">{{ s.title }}</h2>
     {% if s.blurb %}<p class="bl">{{ s.blurb|truncate(260) }}</p>{% endif %}
   </a>
   <p class="m"><i></i>{{ meta(s) }}</p>

@@ -52,6 +52,7 @@ TOPICS = [
     "Work",
     "World",
 ]
+REGIONS = ["US", "Europe", "India", "Asia", "Africa", "Middle East", "Latin America", "Global"]
 
 SYSTEM = """You sort newsletter items for one busy reader who has time for about seven things a week.
 
@@ -61,6 +62,8 @@ For every item return its n and:
 topic: the closest one from this list: {topics}.
 fit: how well it matches the reader's interests. 3 = exactly the kind of thing they want, 2 = clearly related,
   1 = loosely related, 0 = unrelated or something they avoid. Be strict: most items are 0 or 1.
+region: the one place the item is mainly about, from this list: {regions}. A story about American companies, cities, courts or
+  politics is US even when it does not say so. Use Global only when no single place matters.
 strong: how much a curious person would gain from reading it, whatever the subject. 3 = rare insight or a remarkable story,
   0 = routine, thin or promotional. Judge the substance, not an exciting headline.
 lasting: true if it would still be worth reading three weeks from now, false for news that goes stale.
@@ -76,6 +79,7 @@ class Grade(BaseModel):
     topic: str
     fit: int = Field(ge=0, le=3)
     strong: int = Field(ge=0, le=3)
+    region: str = "Global"
     lasting: bool
     junk: bool
 
@@ -129,7 +133,7 @@ class Grader:
         out: dict[str, Grade] = {}
         order = list(stories)
         random.Random(7).shuffle(order)  # noqa: S311 - only so that one sender does not fill a batch
-        system = SYSTEM.format(topics=", ".join(TOPICS))
+        system = SYSTEM.format(topics=", ".join(TOPICS), regions=", ".join(REGIONS))
         reader = {"interests": self.reading.interests, "avoids": self.reading.avoid}
         for start in range(0, len(order), BATCH):
             batch = order[start : start + BATCH]
@@ -150,9 +154,9 @@ class Grader:
                 continue
             for g in reply.grades:
                 if 0 <= g.n < len(batch) and batch[g.n].id not in out:
-                    out[batch[g.n].id] = (
-                        g if g.topic in TOPICS else g.model_copy(update={"topic": by_words(batch[g.n], []).topic})
-                    )
+                    guess = by_words(batch[g.n], [])
+                    out[batch[g.n].id] = g.model_copy(update={"topic": g.topic if g.topic in TOPICS else guess.topic,
+                                                              "region": g.region if g.region in REGIONS else guess.region})
         missing = [s for s in stories if s.id not in out]
         for s in missing:
             out[s.id] = by_words(s, self.reading.interests, self.reading.avoid)
@@ -191,6 +195,13 @@ _TOPIC_WORDS = {
     "Cities": "city|cities|urban",
     "Sport": "league|football|cricket|olympics?",
 }
+_REGION_WORDS = {
+    "US": r"u\.s\.|american?|washington|congress|senate|white house|wall street|new york|california|texas|fed|supreme court",
+    "India": r"india\w*|mumbai|delhi|bengaluru|rera|rupees?", "Africa": r"africa\w*|congo\w*|kenya\w*|nigeria\w*|kinshasa|lagos",
+    "Europe": r"europe\w*|eu|uk|britain|british|london|france|french|paris|germany?|ukraine",
+    "Middle East": r"israel\w*|iran\w*|gulf",
+    "Asia": r"china|chinese|japan\w*|korea\w*|asia\w*", "Latin America": r"brazil\w*|mexic\w*|argentin\w*",
+}
 _COMMON = set(
     "and the for with from about into that this their your its are our his her not but how why what when where who in on of to "
     "a an or as at by learning world new".split()
@@ -211,6 +222,9 @@ def by_words(s: Story, interests: list[str], avoid: list[str] = ()) -> Grade:
             s.section, "World"
         ),
     )
+    region = next((r for r, words in _REGION_WORDS.items() if re.search(rf"\b(?:{words})(?!\w)", text, re.I)), "Global")
     return Grade(
-        n=0, topic=topic, fit=2 if hits and not misses else 0, strong=1, lasting=s.section != "News" or bool(s.body), junk=False
+        n=0, topic=topic, region=region, fit=2 if hits and not misses else 0, strong=1,
+        lasting=s.section != "News" or bool(s.body),
+        junk=False
     )
