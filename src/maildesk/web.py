@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import auth
+from . import auth, reading
 from .config import Settings, database_path, load
 from .domains import owned
 from .store import Store, who_for
@@ -48,7 +48,7 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
         else:
             response = await call_next(request)
         response.headers["Content-Security-Policy"] = (
-            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
+            "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; "
             "form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
         response.headers["Referrer-Policy"] = "same-origin"      # "no-referrer" makes browsers hide Origin
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -123,9 +123,7 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
         who = row["who"]
         return bool(who) and (row["verified"] or not (who in brand_domains or store.replied_to(row["from_addr"])))
 
-    @app.get("/", response_class=HTMLResponse)
-    def home():
-        return RedirectResponse("/check", 303)
+    reading.add_pages(app, pages, settings, store)
 
     @app.get("/check", response_class=HTMLResponse)
     def check(request: Request):

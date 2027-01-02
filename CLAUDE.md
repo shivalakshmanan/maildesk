@@ -1,5 +1,5 @@
 # maildesk
-Checks mailboxes twice a day and reports suspicious emails on WhatsApp. Runs in Docker on a small server.
+Checks mailboxes twice a day and reports suspicious emails on WhatsApp. Once a week it makes a private reading issue from newsletters. Runs in Docker on a small server.
 
 ## Commands
 - Install: `uv venv --python 3.13 && uv pip install -r requirements-dev.txt`
@@ -10,7 +10,8 @@ Checks mailboxes twice a day and reports suspicious emails on WhatsApp. Runs in 
 ## Structure
 - `src/maildesk/`: the app; `worker.py` reads mail, `web.py` is the website
 - `src/maildesk/drill.yaml`: made-up emails used to test the checks
-- `tests/`: tests
+- `issue.py` makes the weekly issue (`gather.py`, `grade.py`); `reading.py` shows it
+- `tests/`: tests; `tests/week.py` is an invented week of newsletters
 
 ## Rules for this project
 - Explain changes in plain English. Short take first, then bullets.

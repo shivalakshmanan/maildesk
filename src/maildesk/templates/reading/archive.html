@@ -1,0 +1,14 @@
+{% extends "reading/paper.html" %}
+{% from "reading/bits.html" import row %}
+{% block title %}Archive{% endblock %}
+{% block body %}
+<main class="w">
+<h1 class="big">Archive</h1>
+<form class="sf" action="/archive"><input type="search" name="q" value="{{ q }}" placeholder="Search every issue" aria-label="Search every issue"><button class="b go">Search</button></form>
+{% if q %}<h2 class="vN">{{ found|length }}{% if found|length == 60 %} or more{% endif %} for “{{ q }}”</h2><ul>{% for s in found %}{{ row(s) }}{% endfor %}</ul>{% endif %}
+<ul class="wall">{% for i in issues %}{% set top = tops.get(i.id) %}
+<li><a href="/issue/{{ i.id }}"><span class="fp"><b class="n">{{ paper }}</b><span class="q">{{ top.title|truncate(70) if top else "A thin week" }}</span>
+<span class="art" data-art="{{ top.topic if top else 'Life' }}" data-title="{{ top.title if top else i.day }}"></span></span>
+<span class="cap">{{ i|day }}, issue {{ i.id }}</span></a></li>{% else %}<li>No issue yet.</li>{% endfor %}</ul>
+</main>
+{% endblock %}

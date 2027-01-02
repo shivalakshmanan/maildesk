@@ -18,6 +18,25 @@ ai:
   usd_per_million_input: 1.50               # check the vendor's price list; the cap is only as right as these
   usd_per_million_output: 7.50
 
+# The weekly reading issue, made from the newsletters you already get. Leave it out and only the warnings run.
+reading:
+  enabled: false                            # true: make an issue every week
+  announce: false                           # true: also send its link. Try one by hand first: python -m maildesk issue
+  title: Stet
+  weekday: 6                                # 0 is Monday, 6 is Sunday
+  at: "08:00"
+  interests: [architecture and cities, value investing, automation and AI, essays and long stories]
+  avoid: [celebrity news, sport, shopping and product picks]
+  sections:                                 # only senders listed here are read; words from their name or domain
+    News: [Morning Post]
+    Investments: [Patient Letter]
+    Stories: [Longform Club]
+  paywalled: []                             # sites whose links should carry a warning, such as magazine.example
+  model: gemini-3.5-flash-lite
+  monthly_cap_usd: 0.75                     # part of the cap above, never on top of it
+  usd_per_million_input: 0.30
+  usd_per_million_output: 2.50
+
 # Brands that attackers copy, with every domain the real one sends from. Add your own banks and services.
 protected_brands:
   paypal: [paypal.com]

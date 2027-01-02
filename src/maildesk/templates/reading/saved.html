@@ -1,0 +1,9 @@
+{% extends "reading/paper.html" %}
+{% from "reading/bits.html" import toggle, row %}
+{% block title %}Saved{% endblock %}
+{% block body %}
+<main class="w"><h1 class="big">Saved</h1>
+{% if found %}<ul>{% for s in found %}{{ row(s) }}<li class="un">{{ toggle(s, "save", "Saved") }}</li>{% endfor %}</ul>
+{% else %}<p class="note">Nothing saved yet. Tap Save on any story.</p>{% endif %}
+</main>
+{% endblock %}

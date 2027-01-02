@@ -1,4 +1,4 @@
-"""The one place an AI is used: a second opinion on emails the rules could not settle, under a monthly cap."""
+"""A second opinion on emails the rules could not settle, under a monthly cap. The only other use of AI is in grade.py."""
 from __future__ import annotations
 
 import json
@@ -52,13 +52,13 @@ class Gemini:
             raise Unavailable("no AI key is set")
         self.client = genai.Client(api_key=key)
 
-    def ask(self, settings: AI, system: str, user: str) -> tuple[str, int, int]:
+    def ask(self, settings: AI, system: str, user: str, shape: type[BaseModel] = Verdict) -> tuple[str, int, int]:
         from google.genai import types
         reply = self.client.models.generate_content(
             model=settings.model, contents=user,
             config=types.GenerateContentConfig(
                 system_instruction=system, max_output_tokens=settings.max_output_tokens,
-                response_mime_type="application/json", response_json_schema=Verdict.model_json_schema(),
+                response_mime_type="application/json", response_json_schema=shape.model_json_schema(),
                 thinking_config=types.ThinkingConfig(thinking_level="low")))
         used = reply.usage_metadata
         out = ((used.candidates_token_count or 0) + (used.thoughts_token_count or 0)) if used else 0

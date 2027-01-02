@@ -1,0 +1,22 @@
+{% extends "reading/paper.html" %}
+{% from "reading/bits.html" import toggle %}
+{% block title %}Your report, {{ issue|day }}{% endblock %}
+{% block body %}
+<main class="w" id="report" data-issue="{{ issue.id }}">
+<h1 class="big">Finished?</h1>
+<p class="note">Mark the picks, answer one question, copy the report. Your marks are saved as you tap.</p>
+<ol class="rep">{% for s in picks %}
+<li><p><b>{{ s.title }}</b><small>{{ s.source }}{% if "finished" in s.marks %}, finished{% elif "opened" in s.marks %}, opened{% else %}, not opened{% endif %}</small></p>
+<div class="row">{{ toggle(s, "more", "Worth it") }}{{ toggle(s, "less", "Not for me") }}{{ toggle(s, "skip", "Did not read") }}</div>
+<div class="row sm">{% if not s.here %}{{ toggle(s, "paywall", "Hit a paywall") }}{{ toggle(s, "broken", "Broken link") }}{% else %}{{ toggle(s, "broken", "Text is garbled") }}{% endif %}</div></li>
+{% endfor %}</ol>
+<form id="verdict"><fieldset><legend>Was this issue worth your time?</legend><div class="row">
+{% for value, label in (("yes", "Yes"), ("partly", "Partly"), ("no", "No")) %}
+<label class="b"><input type="radio" name="verdict" value="{{ value }}"{% if issue.verdict == value %} checked{% endif %}>{{ label }}</label>{% endfor %}</div></fieldset>
+<label for="comment">Anything missing, wrong or in the way? (optional)</label>
+<textarea id="comment" name="comment" rows="3" maxlength="2000">{{ issue.comment or "" }}</textarea></form>
+<h2 class="vN">Your report</h2>
+<p class="row"><button class="b go" id="copy">Copy the report</button><span id="copied" role="status"></span></p>
+<textarea id="text" readonly rows="18" aria-label="Your report">{{ text }}</textarea>
+</main>
+{% endblock %}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ paper }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/paper.css">
+<script src="/static/art.js" defer></script>
+<script src="/static/paper.js" defer></script>
+</head>
+<body>
+{% block top %}
+<nav class="top" aria-label="Main"><div class="w">
+{% set n = issue.id if issue else (latest.id if latest else none) %}
+<a class="logo" href="/">{{ paper }}</a>
+{% if n %}<a href="/issue/{{ n }}/all"{% if here == "all" %} aria-current="true"{% endif %}>Everything</a>{% endif %}
+{% if n %}<a href="/issue/{{ n }}/report"{% if here == "report" %} aria-current="true"{% endif %}>Finish</a>{% endif %}
+<a href="/saved"{% if here == "saved" %} aria-current="true"{% endif %}>Saved</a>
+<a href="/archive"{% if here == "archive" %} aria-current="true"{% endif %}>Archive</a>
+<a href="/check">Mail check</a>
+</div></nav>
+{% endblock %}
+{% block body %}{% endblock %}
+<div id="toast" role="status"></div>
+</body>
+</html>

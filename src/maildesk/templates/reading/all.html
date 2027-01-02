@@ -1,0 +1,19 @@
+{% extends "reading/paper.html" %}
+{% from "reading/bits.html" import row %}
+{% block title %}Everything, {{ issue|day }}{% endblock %}
+{% block body %}
+<main class="w">
+<h1 class="big">Everything</h1>
+<p class="note">{{ issue|day }}. Best matches first within each sender. Nothing here is homework.</p>
+<input id="find" type="search" placeholder="Find in this issue" aria-label="Find in this issue" autocomplete="off">
+{% for name, sources in sections.items() %}
+<section class="sec"><h2 class="{{ voices.get(name|lower, 'vT') }}">{{ name }}</h2>
+{% for source, items in sources.items() %}
+<div class="src"><h3>{{ source }} <small>{{ items|length }}</small></h3>
+<ul>{% for s in items[:shown] %}{{ row(s) }}{% endfor %}</ul>
+{% if items|length > shown %}<details><summary>{{ items|length - shown }} more from {{ source }}</summary>
+<ul>{% for s in items[shown:] %}{{ row(s) }}{% endfor %}</ul></details>{% endif %}</div>
+{% endfor %}</section>
+{% endfor %}
+</main>
+{% endblock %}

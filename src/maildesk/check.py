@@ -95,7 +95,7 @@ def learn(desk: Desk) -> None:
 
 def _days_back(store: Store) -> int:
     """Two days normally; further back after an outage."""
-    row = store.one("SELECT max(finished_at) FROM runs WHERE failed=''")
+    row = store.one("SELECT max(finished_at) FROM runs WHERE failed='' AND kind IN ('full','hourly')")
     if not row[0]:
         return 2
     return min(max((now() - datetime.fromisoformat(row[0])).days + 2, 2), 14)

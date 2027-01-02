@@ -1,11 +1,11 @@
-"""python -m maildesk worker | web | check | rehearse | drill | code | message"""
+"""python -m maildesk worker | web | check | issue | rehearse | drill | code | message"""
 from __future__ import annotations
 
 import argparse
 import logging
 import sys
 
-from . import auth, check, worker
+from . import auth, check, issue, worker
 from .config import database_path, load
 from .drill import drill
 from .store import Store
@@ -13,7 +13,7 @@ from .store import Store
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="maildesk")
-    parser.add_argument("command", choices=["worker", "web", "check", "rehearse", "drill", "code", "message"], help=(
+    parser.add_argument("command", choices=["worker", "web", "check", "issue", "rehearse", "drill", "code", "message"], help=(
         "worker: run the schedule; web: serve the site; check: one full check now; "
         "rehearse: run four weeks of past mail, send nothing; drill: score the AI on invented attacks; "
         "code: a one-time code to add a phone or computer; message: send a test message"))
@@ -38,6 +38,10 @@ def main() -> int:
         return 0 if sent else 1
     if command in {"rehearse", "drill"}:
         print(check.rehearse(desk) if command == "rehearse" else drill(desk.judge))
+        return 0
+    if command == "issue":
+        number = issue.make(desk)
+        print(f"Issue {number} is ready: {desk.settings.site_url}/issue/{number}")
         return 0
     if command == "check":
         check.learn(desk)

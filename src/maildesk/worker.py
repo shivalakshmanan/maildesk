@@ -5,12 +5,13 @@ import logging
 import time
 from datetime import datetime, timedelta
 
-from . import check
+from . import check, issue
 from .check import Desk
 from .store import now
 
 log = logging.getLogger(__name__)
 RETRY = timedelta(minutes=3)
+ISSUE_TRIES, ISSUE_PAUSE = 3, timedelta(minutes=10)
 
 
 def due(desk: Desk, at: datetime) -> tuple[str, str, datetime] | None:
@@ -29,11 +30,44 @@ def due(desk: Desk, at: datetime) -> tuple[str, str, datetime] | None:
     return None
 
 
+def issue_due(desk: Desk, at: datetime) -> str | None:
+    """The weekly issue, once on its day. It waits for the mail checks, which matter more."""
+    reading = desk.settings.reading
+    slot = f"issue {at:%Y-%m-%d}"
+    if not reading.enabled or at.weekday() != reading.weekday or at.time() < reading.at:
+        return None
+    if desk.store.one("SELECT 1 FROM runs WHERE slot=?", slot):
+        return None
+    tried = desk.store.one("SELECT max(finished_at) FROM runs WHERE kind='issue failed' AND slot LIKE ?", slot + "%")[0]
+    return slot if not tried or at - datetime.fromisoformat(tried) >= ISSUE_PAUSE else None
+
+
+def weekly(desk: Desk, slot: str, at: datetime, grader=None) -> str | None:
+    """Makes the issue and sends its link. After three failures it says so instead of trying all day."""
+    store, reading = desk.store, desk.settings.reading
+    tries = store.one("SELECT count(*) FROM runs WHERE kind='issue failed' AND slot LIKE ?", slot + "%")[0]
+    try:
+        number = issue.make(desk, at, grader)
+    except Exception as e:
+        log.exception("the weekly issue was not made")
+        store.run("INSERT OR REPLACE INTO runs VALUES(?,'issue failed',?,?,0)", f"{slot} try {tries + 1}", check.stamp(),
+                  type(e).__name__)
+        if tries + 1 < ISSUE_TRIES:
+            return None
+        told = desk.send("reading", "❗ This week's reading issue could not be made. The mail warnings are not affected.")
+        store.run("INSERT INTO runs VALUES(?,'issue',?,'not made',?)", slot, check.stamp(), told)
+        return slot
+    told = reading.announce and desk.send("reading", issue.invitation(store, number, reading.title, desk.settings.site_url))
+    store.run("INSERT INTO runs VALUES(?,'issue',?,'',?)", slot, check.stamp(), told)
+    return slot
+
+
 def step(desk: Desk, at: datetime) -> str | None:
     """Runs whatever is due. Returns the slot, or None if there was nothing to do."""
     job = due(desk, at)
     if job is None:
-        return None
+        slot = issue_due(desk, at)
+        return weekly(desk, slot, at) if slot else None
     kind, slot, planned = job
     if kind == "hourly":
         check.hourly_check(desk, slot)

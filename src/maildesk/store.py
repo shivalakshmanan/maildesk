@@ -1,4 +1,5 @@
-"""One SQLite file shared by the worker and the website. It never holds a mailbox password or the text of an email."""
+"""One SQLite file shared by the worker and the website. It never holds a mailbox password. Of ordinary email it never
+holds the text; of the newsletters you list for the weekly issue it does, because that is what you read."""
 from __future__ import annotations
 
 import json
@@ -28,6 +29,17 @@ CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, expires_at TEXT);
 CREATE TABLE IF NOT EXISTS codes(hash TEXT PRIMARY KEY, kind TEXT, expires_at TEXT);
 CREATE TABLE IF NOT EXISTS challenges(hash TEXT PRIMARY KEY, challenge BLOB, purpose TEXT, expires_at TEXT);
 CREATE TABLE IF NOT EXISTS attempts(at TEXT);
+CREATE TABLE IF NOT EXISTS issues(
+  id INTEGER PRIMARY KEY, day TEXT UNIQUE NOT NULL, made_at TEXT, emails INT, senders INT, notes TEXT,
+  verdict TEXT, comment TEXT);                                              -- your own words at the end of the issue
+CREATE TABLE IF NOT EXISTS stories(
+  id TEXT PRIMARY KEY, issue INT NOT NULL, place TEXT NOT NULL,             -- pick, surprise, line, more
+  rank INT, section TEXT, topic TEXT, source TEXT, domain TEXT, kind TEXT, title TEXT, blurb TEXT, url TEXT, open_url TEXT,
+  body TEXT, minutes INT, seen_in INT, score REAL, parts TEXT, why TEXT);
+CREATE INDEX IF NOT EXISTS stories_by_issue ON stories(issue, place, rank);
+CREATE TABLE IF NOT EXISTS marks(                                           -- what you did with a story
+  story TEXT, mark TEXT, at TEXT, seconds INT DEFAULT 0, PRIMARY KEY(story, mark));
+CREATE TABLE IF NOT EXISTS reading_cost(at TEXT, usd REAL);
 """
 TRUST_LAPSES = timedelta(days=365)
 

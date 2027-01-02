@@ -1,0 +1,15 @@
+{%- macro out(s, run="") -%}
+href="{{ s.href }}{% if s.here and run %}?run={{ run }}{% endif %}"{% if not s.here %} target="_blank" rel="noopener"{% endif %}
+{%- endmacro -%}
+{%- macro meta(s) -%}
+{{ s.source }}, {% if s.here %}{{ s.minutes }} min, read here{% else %}opens on its own site{% endif %}
+{%- if s.paywalled %} <b class="pay">Likely behind a paywall</b>{% endif %}
+{%- if s.seen_in > 1 %}, in {{ s.seen_in }} emails{% endif %}
+{%- endmacro -%}
+{%- macro toggle(s, mark, label) -%}
+<button class="b" data-story="{{ s.id }}" data-mark="{{ mark }}" aria-pressed="{{ 'true' if mark in s.marks else 'false' }}">{{ label }}</button>
+{%- endmacro -%}
+{%- macro row(s) -%}
+<li class="rowb{% if 'opened' in s.marks %} seen{% endif %}" data-find="{{ (s.title ~ ' ' ~ s.blurb ~ ' ' ~ s.topic)|lower }}"><a {{ out(s) }}><b>{{ s.title }}</b>
+{%- if s.blurb %}<span>{{ s.blurb|truncate(170) }}</span>{% endif %}<small>{{ meta(s) }}</small></a></li>
+{%- endmacro %}

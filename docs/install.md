@@ -51,6 +51,18 @@ docker compose exec worker python -m maildesk code
 Open `https://desk.example.com/setup`, enter the code, and keep the recovery codes somewhere safe. The emails that the rehearsal
 flagged are waiting on the page: mark each one Safe or Block.
 
+## 6. The weekly issue (optional)
+
+Fill in `reading:` in `config.yaml` with `enabled: false`, then make one issue by hand. It should cost about ten cents and sends nothing:
+
+```
+docker compose up -d --build
+docker compose exec worker python -m maildesk issue
+```
+
+Read it. If it was worth your time, set `enabled: true` for an issue every week and `announce: true` for a message with its link,
+then `docker compose restart`. It stores the text of the newsletters you list in the database, so your backups hold them too.
+
 ## Later
 
 - Update: `git pull && docker compose up -d --build`
