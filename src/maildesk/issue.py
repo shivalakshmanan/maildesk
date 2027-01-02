@@ -215,8 +215,8 @@ def _save(store: Store, issue: int, rank: int, s: Scored, place: str, why: str) 
     x = s.story
     number = hashlib.sha256(f"{issue}|{x.id}".encode()).hexdigest()[:16]     # the same if made again
     store.run("INSERT OR REPLACE INTO stories VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", number, issue, place, rank,
-              x.section, s.grade.topic, x.source, x.domain, x.kind, x.title, "" if x.blurb == x.title else x.blurb, x.url, x.open_url,
-              json.dumps(x.body, ensure_ascii=False), x.minutes, x.seen_in + s.also, s.score, json.dumps(s.parts), why)
+              x.section, s.grade.topic, x.source, x.domain, x.kind, x.title, "" if x.blurb == x.title else x.blurb, x.url,
+              x.open_url, json.dumps(x.body, ensure_ascii=False), x.minutes, x.seen_in + s.also, s.score, json.dumps(s.parts), why)
 
 
 def invitation(store: Store, number: int, title: str, site: str) -> str:
